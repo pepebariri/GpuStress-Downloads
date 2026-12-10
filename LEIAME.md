@@ -202,6 +202,8 @@ Cada teste cria uma pasta em `Sessoes\` com estes arquivos:
 
 **Driver e BIOS:** o relatório registra a versão do driver (como o técnico conhece: "NVIDIA 582.78", "AMD Software Adrenalin 26.11.2"), a versão, o número de peça e a data da VBIOS. A comparação antes × depois mostra os dois e avisa se mudaram entre os testes.
 
+**Memória do sistema:** a VRAM ocupada pelos testes também é reservada na memória virtual do Windows (RAM + arquivo de paginação). Por isso o programa nunca ocupa mais VRAM do que a memória virtual livre menos 3 GB de folga. Em PC com pouca RAM ou arquivo de paginação pequeno, ele avisa no início, testa menos VRAM e diz isso no relatório. Antes, nesses casos, o Windows podia mostrar o erro 0xc000012d ou "Out of memory". Para testar a VRAM inteira, deixe o arquivo de paginação no tamanho automático e reinicie.
+
 **Outros avisos do relatório:**
 - **Ventoinha quase parada com a placa quente:** a ventoinha ficou em até 25% com o núcleo ou o hotspot perto da faixa de atenção. Nas placas sem sensor de memória ou de VRM, esses componentes podem estar esquentando sem aparecer. Fixe a ventoinha em 100% e repita.
 - **Link PCIe abaixo da placa:** o link ficou em Gen1 ou Gen2 com a GPU ocupada numa placa Gen3 ou mais nova (atenção), ou uma geração abaixo da placa (só informação, pode ser o limite da placa-mãe).
