@@ -208,6 +208,12 @@ Cada teste cria uma pasta em `Sessoes\` com estes arquivos:
 - **Ventoinha quase parada com a placa quente:** a ventoinha ficou em até 25% com o núcleo ou o hotspot perto da faixa de atenção. Nas placas sem sensor de memória ou de VRM, esses componentes podem estar esquentando sem aparecer. Fixe a ventoinha em 100% e repita.
 - **Link PCIe abaixo da placa:** o link ficou em Gen1 ou Gen2 com a GPU ocupada numa placa Gen3 ou mais nova (atenção), ou uma geração abaixo da placa (só informação, pode ser o limite da placa-mãe).
 
+**Linhas de tensão da placa (núcleo, SoC, VDDCI e memória):** a placa muda essas tensões o tempo todo para economizar energia, então o programa não julga a variação do teste inteiro. Ele separa os trechos estáveis (mesma etapa, clock parado) e procura quedas que duram pelo menos 4 segundos abaixo do patamar daquele trecho. Uma troca de nível normal, que se repete em vários trechos, não conta como queda.
+- **Variação acima do ideal** (só informação): queda de mais de 25 mV (ou 3%) que durou pelo menos 4 s, ou memória GDDR6 de 3 a 5% fora do modo de 1,35 V ou 1,25 V.
+- **Linha instável** (atenção): três ou mais quedas de mais de 50 mV (ou 6%), ou memória mais de 5% abaixo do modo.
+
+Esses limites vêm dos datasheets dos controladores de VRM: o próprio controlador corrige a tensão quando ela sai uns 25 mV do alvo, e só se desliga com quedas de 190 a 350 mV ou mais. Por isso uma linha fraca pode rodar sem desligar. Tensão estranha sozinha nunca condena a placa: o que confirma o defeito é a queda aparecer junto com erros, travamentos ou perda de vídeo, e a medição com osciloscópio. Os sensores lidos por software não enxergam ripple nem picos rápidos (de microssegundos). Os limites podem ser ajustados no `gpu_db.json`.
+
 **Quando a GPU para de responder**, o relatório diz se a fonte segurou a placa. Ele olha todas as entradas de 12 V da placa (entrada geral, slot PCIe e conectores de 6, 8 ou 16 pinos) nos 20 segundos antes da queda e compara com o repouso:
 - **Fonte descartada**: o 12 V ficou estável até a falha. A falta de energia não explica a queda; o defeito tende a estar na própria placa.
 - **Suspeita de alimentação**: alguma linha ficou abaixo de 11,04 V (norma PCIe) ou caiu mais de 5% em relação ao repouso. Repita com outra fonte e cabos dedicados antes de condenar a placa.
@@ -228,8 +234,11 @@ GpuStress monitorar --programa "C:\Jogos\jogo.exe"
 GpuStress cena3d --minutos 5
 GpuStress sensores-amd
 GpuStress analisa-queda "Sessoes\2026-11-23_10-00-00_rapido_..." [HH:mm:ss]
+GpuStress analisa-linhas "Sessoes\2026-11-23_10-00-00_rapido_..."
 ```
 
 `sensores-amd` lista tudo o que o driver AMD, o GPU-Z e o HWiNFO informam sobre a placa (útil para conferir uma placa nova).
 
 `analisa-queda` reavalia uma sessão já gravada: diz se a fonte segurou a placa no horário indicado (sem horário, usa a última leitura). Serve para testes antigos e para sessões trazidas de outro computador.
+
+`analisa-linhas` refaz só a análise das linhas de tensão de uma sessão gravada, com os limites atuais. Serve para reavaliar testes antigos depois de ajustar os limites no `gpu_db.json`.
